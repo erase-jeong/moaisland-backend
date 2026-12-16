@@ -84,3 +84,25 @@ headers['Cookie']=owner
 assert send('/disconnect',{},auth)[0]==200
 assert send(extra={'Cookie':child})[1]['state'] is None
 print('PASS: pairing, family isolation, role, chat, adjustment, mission payout, revocation')
+
+# Guardian consent defaults to off, reaches the child device and only a parent can change it.
+headers.pop('Cookie')
+assert send('/setup',dict(name='미동의',pin=pin))[1]['state']['settings']['analytics'] is False
+headers.pop('Cookie')
+assert send('/setup',dict(name='동의',pin=pin,analytics=True))[1]['state']['settings']['analytics'] is True
+owner=headers['Cookie']
+auth={'X-Moa-Parent':send('/verify',dict(pin=pin))[1]['token']}
+code=send('/invite',{},auth)[1]['code']
+headers.pop('Cookie')
+assert send('/join',{'code':code})[1]['state']['settings']['analytics'] is True
+child=headers['Cookie']
+assert act(1,'settings',analytics=False)==403
+headers['Cookie']=owner
+assert act(1,'settings',auth,haptics=False)==200 and state()['settings']['analytics'] is True
+assert act(2,'settings',auth,analytics=False)==200
+headers['Cookie']=child
+assert state()['settings']['analytics'] is False
+headers['Cookie']=owner
+assert act(3,'settings',auth,analytics=True)==200 and act(4,'logout',auth)==200
+assert state()['settings']['analytics'] is False
+print('PASS: analytics consent default, opt-in, child sync, parent-only change, withdrawal, lock')

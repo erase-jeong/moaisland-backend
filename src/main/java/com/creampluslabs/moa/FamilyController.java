@@ -30,7 +30,7 @@ public class FamilyController {
     }
     @ModelAttribute
     void noCache(HttpServletResponse response) { response.setHeader("Cache-Control","no-store"); }
-    record Setup(String name, String pin) {}
+    record Setup(String name, String pin, Boolean analytics) {}
     record Change(long revision, Family.Action action) {}
     record Snapshot(long revision, Family state) {}
     record Row(UUID id, long revision, String state, String hash, boolean parent, boolean blocked, boolean child, long lastChange) {}
@@ -89,6 +89,8 @@ public class FamilyController {
         String device=token();
         Family state=new Family();
         state.profile=Map.of("name",Family.text(input.name,12),"hash","server","salt","server");
+        // Usage analytics stay off unless the guardian explicitly opted in.
+        state.settings.put("analytics",Boolean.TRUE.equals(input.analytics));
         String hash=pinHash(input.pin,id);
         db.sql("INSERT INTO families(id) VALUES(?)").param(id).update();
         db.sql("INSERT INTO family_accounts(family_id,device_hash,pin_hash,state) VALUES(?,?,?,?::jsonb)")
