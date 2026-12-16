@@ -13,7 +13,7 @@ public class Family {
     public Map<String,Object> goal = Map.of("title","나만의 꿈 여행","amount",200);
     public List<Map<String,Object>> entries = new ArrayList<>(), requests = new ArrayList<>(), coupons = new ArrayList<>();
     public List<String> owned = new ArrayList<>(), equipped = new ArrayList<>(), badges = new ArrayList<>(), reflectionDays = new ArrayList<>();
-    public Map<String,Boolean> settings = new HashMap<>(Map.of("reduceMotion",false,"haptics",true));
+    public Map<String,Boolean> settings = new HashMap<>(Map.of("reduceMotion",false,"haptics",true,"analytics",false));
 
     public List<Map<String,Object>> messages = new ArrayList<>(), missions = new ArrayList<>();
     public Map<String,String> seen = new HashMap<>();
@@ -26,7 +26,7 @@ public class Family {
     }
 
     record Action(String type, String title, Integer amount, String category, String id,
-                  Boolean approve, String mood, String reason, Boolean reduceMotion, Boolean haptics) {}
+                  Boolean approve, String mood, String reason, Boolean reduceMotion, Boolean haptics, Boolean analytics) {}
     record Item(String name, int price) {}
     static final Map<String, Item> ITEMS = Map.of("hat",new Item("반짝별 모자",30),
         "flowers",new Item("캔디 꽃 화분",40),"scarf",new Item("구름 목도리",50),"tent",new Item("달빛 아지트",80));
@@ -181,6 +181,7 @@ public class Family {
             case "settings" -> {
                 if (a.haptics != null) settings.put("haptics",a.haptics);
                 if (a.reduceMotion != null) settings.put("reduceMotion",a.reduceMotion);
+                if (a.analytics != null) settings.put("analytics",a.analytics);
             }
             case "logout" -> locked = true;
             case "unlock" -> locked = false;
