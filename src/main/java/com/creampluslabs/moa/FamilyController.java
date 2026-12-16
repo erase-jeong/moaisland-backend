@@ -34,12 +34,12 @@ public class FamilyController {
     record Change(long revision, Family.Action action) {}
     record Snapshot(long revision, Family state) {}
     record Row(UUID id, long revision, String state, String hash, boolean parent, boolean blocked, boolean child, long lastChange) {}
-    private static String token() {
+    static String token() {
         byte[] bytes = new byte[32];
         RANDOM.nextBytes(bytes);
         return HexFormat.of().formatHex(bytes);
     }
-    private static String digest(String token) {
+    static String digest(String token) {
         try {
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
                 .digest(token.getBytes(StandardCharsets.UTF_8)));

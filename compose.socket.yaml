@@ -1,0 +1,12 @@
+services:
+  socket:
+    build: ./socket
+    restart: unless-stopped
+    mem_limit: 80m
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    environment:
+      SIGNAL_PASSWORD: ${SIGNAL_PASSWORD:?set SIGNAL_PASSWORD}
+      WEB_ORIGIN: ${WEB_ORIGIN:?set WEB_ORIGIN}
+    ports: ["127.0.0.1:8182:8182"]

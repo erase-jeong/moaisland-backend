@@ -65,3 +65,13 @@ Ubuntu 서버 ~/moa 경로에 compose.yaml과 compose.prod.yaml을 복사하고 
 관리자가 ops/receive.sh를 서버 ~/moa/receive.sh에 설치하고 전용 공개키의 authorized_keys 항목에는 restrict와 이 스크립트의 강제 명령을 설정합니다. 관리자만 서버 스크립트 및 Compose 구성을 갱신합니다. 앱 배포 전에 DB 덤프를 서버 내부 backups 폴더에 보관합니다. 7일 넘은 배포용 덤프는 다음 정상 배포 시 정리됩니다. 별도 외부 백업은 포함하지 않습니다.
 
 애플리케이션 교체 중 잠시 요청이 실패할 수 있습니다. 상태 검사 실패 시 직전 JAR로 복구하며 DB 스키마를 자동으로 되돌리지는 않습니다. 변경할 때 이전 버전과 호환되는 마이그레이션을 사용하세요. 수동 복구는 해당 브랜치에서 문제 커밋을 revert한 다음 배포 이력을 확인합니다.
+
+## 모아톡 친구 대화
+
+로컬에서 API를 실행한 뒤 `python3 test_family.py && python3 test_friends.py`로 테스트한다. 실제 사용자 DB에서 실행하지 않는다.
+`/api/family/friends`는 기존 기기 쿠키와 X-Moa 헤더를 사용한다. code 발급 → connect → 발급자 accept → 두 가족의 부모가 각각 approve → messages 순서다. 부모 승인은 기존 PIN 세션을 사용한다. 친구는 가족당 한 명의 자녀 프로필로 식별하며 용돈과 가족 정보는 공유하지 않는다. 방별 최근 100개를 저장한다. report는 선택한 수신 문장만 신고자 가족에 남기고 block과 같이 대화를 지우며 재연결을 막는다. reviewed로 신고 문구를 지운다. DB 백업은 별도 보관 주기를 따른다.
+
+### 실시간 알림
+
+로컬에서 API 스키마 초기화 후 `WEB_ORIGIN=http://127.0.0.1:8181 bash socket/start.sh`를 실행한다. 서버에서는 외부 HTTPS origin을 지정하고 Nginx의 TLS server에 socket/nginx.conf를 포함한다. 별도 관리 작업이며 API 배포 키로 수행하지 않는다. 환경별 .env.socket 파일은 비공개로 유지한다.
+PostgreSQL 커밋 후 LISTEN/NOTIFY → socket 컨테이너 → 브라우저로 family 또는 friends 신호만 전송한다. 소켓 계정은 사용 가능한 기기 해시 뷰만 조회한다. API에서 권한을 재검사해 내용을 조회한다. 연결 복구 시 다시 조회하고 주기적 HTTP 동기화로 유실에 대비한다. 모바일은 HTTP 동기화를 사용한다.

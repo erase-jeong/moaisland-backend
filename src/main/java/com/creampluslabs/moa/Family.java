@@ -17,7 +17,7 @@ public class Family {
 
     public List<Map<String,Object>> messages = new ArrayList<>(), missions = new ArrayList<>();
     public Map<String,String> seen = new HashMap<>();
-    private static final Set<String> STICKERS = Set.of("최고야!","조금씩 모아보자!","해냈어!","부탁해요!","고마워요!","다시 생각해 볼게요");
+    static final Set<String> STICKERS = Set.of("최고야!","조금씩 모아보자!","해냈어!","부탁해요!","고마워요!","다시 생각해 볼게요");
 
     void post(String sender,String kind,String body,String ref) {
         messages.add(Map.of("id",UUID.randomUUID().toString(),"at",Instant.now().toString(),

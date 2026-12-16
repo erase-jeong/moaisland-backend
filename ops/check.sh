@@ -14,6 +14,7 @@ for i in {1..60}; do
   if ! kill -0 "$pid" 2>/dev/null; then tail -60 build/test-server.log; exit 1; fi
   if curl -fs --max-time 2 http://127.0.0.1:8181/api/health | grep -q '"UP"'; then
     python3 test_family.py
+    python3 test_friends.py
     exit 0
   fi
   sleep 1
