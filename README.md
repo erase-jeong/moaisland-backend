@@ -2,6 +2,10 @@
 
 Spring Boot · Java 21 · PostgreSQL 17
 
+[개발 웹](https://dev-moaisland.creampluslabs.com/) · [운영 웹](https://moaisland.creampluslabs.com/) · [배포 이력](https://github.com/erase-jeong/moaisland-backend/actions/workflows/backend.yml)
+
+개발과 운영은 서로 다른 Lightsail 인스턴스, DB 볼륨, SSH 키를 사용합니다. 개발 주소는 인터넷에서 접근 가능하므로 테스트 데이터만 사용하세요. 웹 파일은 백엔드 자동 배포에 포함되지 않습니다.
+
 ## 브랜치와 배포
 
 - `dev`에 push하면 개발 환경을 대상으로 합니다. 개발 완료 후 `dev`에서 `prod`로 PR을 열고 병합하면 운영 배포가 시작됩니다.
@@ -20,7 +24,7 @@ Spring Boot · Java 21 · PostgreSQL 17
 
 ## 로컬 통합 실행 (인접한 react-native 프로젝트 필요)
 
-Java 21, Docker Compose, Node.js, Python 3를 사용합니다. 저장소 최상위에서 실행합니다.
+Java 21, Docker Compose, Node.js, Python 3를 사용합니다. backend와 react-native가 나란히 있는 상위 폴더에서 실행합니다.
 
 ```sh
 (cd react-native && npm ci && npm run build:web)
