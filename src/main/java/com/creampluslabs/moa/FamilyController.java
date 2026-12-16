@@ -110,7 +110,6 @@ public class FamilyController {
     public Invite invite(@CookieValue("moa_device") String cookie,
             @RequestHeader(name="X-Moa-Parent",defaultValue="") String parent) {
         Row r=row(cookie,parent,true);
-        if (!r.parent) throw new ResponseStatusException(FORBIDDEN);
         String code=token().substring(0,12).toUpperCase(Locale.ROOT);
         db.sql("UPDATE family_accounts SET invite_hash=?,invite_until=now()+interval '10 minutes' WHERE family_id=?")
             .param(digest(code)).param(r.id).update();
