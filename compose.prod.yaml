@@ -1,0 +1,16 @@
+services:
+  db:
+    mem_limit: 220m
+    command: ["postgres", "-c", "shared_buffers=32MB", "-c", "max_connections=20", "-c", "work_mem=1MB", "-c", "maintenance_work_mem=16MB"]
+  app:
+    image: eclipse-temurin:21-jre
+    mem_limit: 420m
+    command: ["java", "-Xms64m", "-Xmx200m", "-XX:+UseSerialGC", "-Xss512k", "-jar", "/app/moaisland.jar"]
+    environment:
+      SPRING_DATASOURCE_HIKARI_MAXIMUM_POOL_SIZE: 3
+      SERVER_TOMCAT_THREADS_MAX: 16
+      SERVER_TOMCAT_THREADS_MIN_SPARE: 2
+      MOA_SECURE: "true"
+      SPRING_WEB_RESOURCES_STATIC_LOCATIONS: file:/app/web/
+    volumes:
+      - ./web:/app/web:ro

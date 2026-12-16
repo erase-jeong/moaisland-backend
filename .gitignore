@@ -1,0 +1,15 @@
+.gradle/
+build/
+.env
+*.log
+.deploy/
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+.idea/
+.DS_Store
+__pycache__/
+web/
+backups/

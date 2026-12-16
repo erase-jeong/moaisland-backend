@@ -1,0 +1,36 @@
+name: moaisland
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: moa
+      POSTGRES_DB: moa
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U moa -d moa"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+  app:
+    image: eclipse-temurin:25-jdk
+    restart: unless-stopped
+    user: "10001:10001"
+    read_only: true
+    tmpfs: [/tmp]
+    volumes:
+      - ./build/libs/moaisland.jar:/app/moaisland.jar:ro
+    command: ["java", "-Xmx384m", "-jar", "/app/moaisland.jar"]
+    environment:
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD}
+      DB_URL: jdbc:postgresql://db:5432/moa
+      BIND_ADDRESS: 0.0.0.0
+    ports:
+      - "127.0.0.1:8181:8181"
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  db-data:
