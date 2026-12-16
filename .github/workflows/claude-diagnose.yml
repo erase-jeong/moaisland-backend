@@ -1,0 +1,31 @@
+name: Claude diagnose
+on:
+  push:
+    branches: [test/claude-review]
+permissions: {}
+jobs:
+  diagnose:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - env:
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import os
+          t=os.environ["CLAUDE_CODE_OAUTH_TOKEN"]
+          print("DIAG expected_prefix", t.startswith("sk-ant-oat01-"))
+          print("DIAG api_key_prefix", t.startswith("sk-ant-api"))
+          print("DIAG has_whitespace", any(c.isspace() for c in t))
+          print("DIAG plausible_length", 90 <= len(t) <= 130)
+          PY
+          npm install -g @anthropic-ai/claude-code >/dev/null 2>&1
+          claude -p "Reply with OK" --output-format json > out.json 2> err.txt || true
+          python3 - <<'PY'
+          import json
+          try:
+              d=json.load(open("out.json"))
+              print("DIAG result", d.get("is_error"), d.get("api_error_status"), str(d.get("result"))[:300])
+          except Exception as e:
+              print("DIAG no json", type(e).__name__, open("err.txt").read()[:300])
+          PY
